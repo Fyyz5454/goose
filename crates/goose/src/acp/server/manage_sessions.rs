@@ -106,6 +106,73 @@ impl AcpConnection {
         Ok(DeleteSessionResponse::new())
     }
 
+    pub(super) async fn on_delete_sessions(
+        &self,
+        req: DeleteSessionsRequest,
+    ) -> Result<EmptyResponse, agent_client_protocol::Error> {
+        let session_ids = req.session_ids;
+        for session_id in &session_ids {
+            self.runs().cancel_agent_run(session_id);
+            self.live_voice.stop_session_interaction(session_id).await;
+        }
+        self.services
+            .session_manager
+            .delete_sessions(&session_ids)
+            .await
+            .internal_err()?;
+        for session_id in &session_ids {
+            self.services.release_session(session_id).await;
+        }
+        Ok(EmptyResponse {})
+    }
+
+    pub(super) async fn on_delete_all_sessions(
+        &self,
+    ) -> Result<DeleteAllSessionsResponse, agent_client_protocol::Error> {
+        // Signal cancellation for every active run first and let the runs wind
+        // down before removing their session rows, so a provider response
+        // completing in that window cannot write into a deleted session.
+        let pre_sessions = self
+            .services
+            .session_manager
+            .list_all_sessions()
+            .await
+            .internal_err()?;
+        let mut cancel_tokens = Vec::new();
+        for session in &pre_sessions {
+            if let Some(token) = self.runs().agent_cancel_token(&session.id) {
+                token.cancel();
+                cancel_tokens.push(token);
+            }
+            self.live_voice.stop_session_interaction(&session.id).await;
+        }
+        if !cancel_tokens.is_empty() {
+            let _ = tokio::time::timeout(
+                std::time::Duration::from_secs(10),
+                futures::future::join_all(cancel_tokens.iter().map(|token| token.cancelled())),
+            )
+            .await;
+        }
+
+        // Atomic snapshot + delete: sessions created after the cancellation
+        // pass above are intentionally left intact; their ids are captured
+        // here as well so nothing is missed (runs on those are canceled below).
+        let deleted_session_ids = self
+            .services
+            .session_manager
+            .delete_all_sessions()
+            .await
+            .internal_err()?;
+        for session_id in &deleted_session_ids {
+            self.runs().cancel_agent_run(session_id);
+            self.services.release_session(session_id).await;
+        }
+        Ok(DeleteAllSessionsResponse {
+            deleted_count: deleted_session_ids.len() as u32,
+            deleted_session_ids,
+        })
+    }
+
     pub(super) async fn on_export_session(
         &self,
         req: ExportSessionRequest,
