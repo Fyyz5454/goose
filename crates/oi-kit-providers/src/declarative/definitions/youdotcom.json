@@ -1,0 +1,23 @@
+{
+  "name": "youdotcom",
+  "engine": "openai",
+  "display_name": "You.com",
+  "description": "Open-weight models through You.com's Inference Router, grounded in real-time web search",
+  "api_key_env": "YDC_API_KEY",
+  "base_url": "https://api.you.com/v1/chat/completions",
+  "dynamic_models": true,
+  "models": [],
+  "supports_streaming": true,
+  "skip_canonical_filtering": true,
+  "setup": {
+    "category": "model",
+    "setup_method": "single_api_key",
+    "group": "additional",
+    "docs_url": "https://you.com/platform/api-keys"
+  },
+  "setup_steps": [
+    "Go to https://you.com/platform/api-keys",
+    "Create an API key and copy it",
+    "Paste the key above"
+  ]
+}

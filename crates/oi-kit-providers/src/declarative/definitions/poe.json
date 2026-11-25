@@ -1,0 +1,23 @@
+{
+  "name": "poe",
+  "engine": "openai",
+  "display_name": "Poe",
+  "description": "Access hundreds of models and community bots through Poe's OpenAI-compatible API using your Poe subscription points",
+  "api_key_env": "POE_API_KEY",
+  "base_url": "https://api.poe.com/v1/chat/completions",
+  "dynamic_models": true,
+  "models": [],
+  "supports_streaming": true,
+  "skip_canonical_filtering": true,
+  "setup": {
+    "category": "model",
+    "setup_method": "single_api_key",
+    "group": "additional",
+    "docs_url": "https://poe.com/api/keys"
+  },
+  "setup_steps": [
+    "Go to https://poe.com/api/keys",
+    "Create an API key and copy it",
+    "Paste the key above"
+  ]
+}

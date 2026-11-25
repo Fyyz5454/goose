@@ -1,0 +1,41 @@
+{
+  "name": "duckai",
+  "engine": "openai",
+  "display_name": "Duck.ai (community bridge)",
+  "description": "DuckDuckGo Duck.ai chat through a local community bridge (e.g. duck2api). Duck.ai has no public API, so a bridge server must be running locally and its terms apply",
+  "api_key_env": "DUCKAI_API_KEY",
+  "base_url": "${DUCKAI_HOST}/v1/chat/completions",
+  "env_vars": [
+    {
+      "name": "DUCKAI_HOST",
+      "required": false,
+      "secret": false,
+      "primary": true,
+      "default": "http://localhost:8080",
+      "description": "Base URL of the duck.ai bridge server (default: http://localhost:8080)"
+    }
+  ],
+  "dynamic_models": true,
+  "models": [],
+  "supports_streaming": true,
+  "requires_auth": false,
+  "skip_canonical_filtering": true,
+  "setup": {
+    "category": "model",
+    "setup_method": "config_fields",
+    "group": "additional",
+    "docs_url": "https://github.com/aurora-develop/duck2api",
+    "field_overrides": [
+      {
+        "key": "DUCKAI_HOST",
+        "label": "Bridge URL",
+        "placeholder": "http://localhost:8080"
+      }
+    ]
+  },
+  "setup_steps": [
+    "Run a duck.ai community bridge locally, e.g. 'docker run -d -p 8080:8080 ghcr.io/aurora-develop/duck2api:latest'",
+    "If the bridge is configured with an API key, paste it above (optional)",
+    "Paste the bridge URL above if it is not running on localhost:8080"
+  ]
+}

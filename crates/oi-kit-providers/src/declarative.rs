@@ -23,9 +23,11 @@ pub(crate) mod declarative_providers {
         cerebras,
         cortecs,
         deepseek,
+        duckai,
         empiriolabs,
         eurouter,
         fireworks,
+        freellmapi,
         friendli,
         futurmix,
         groq,
@@ -33,6 +35,7 @@ pub(crate) mod declarative_providers {
         iflytek_astron,
         inception,
         ionet,
+        kilo,
         lemonade,
         llama_swap,
         llmman,
@@ -40,13 +43,16 @@ pub(crate) mod declarative_providers {
         lynkr,
         meta,
         minimax,
+        minimax_cn,
         mistral,
         moonshot,
         nearai,
+        ninerouter,
         novita,
         nvidia,
         ollama_cloud,
         omlx,
+        omniroute,
         onysoft,
         opencode_go,
         opencode_zen,
@@ -54,7 +60,9 @@ pub(crate) mod declarative_providers {
         orcarouter,
         ovhcloud,
         perplexity,
+        poe,
         pleumrouter,
+        qwen_token_plan_cn,
         routerplex,
         routstr,
         sakana,
@@ -67,7 +75,9 @@ pub(crate) mod declarative_providers {
         trustedrouter,
         venice,
         vercel_ai_gateway,
+        youdotcom,
         zai,
+        zai_coding_cn,
         zai_coding_plan,
         zhipu,
     );
@@ -456,6 +466,26 @@ mod tests {
         let error = deserialize_provider_config(&definition.to_string()).unwrap_err();
 
         assert!(error.to_string().contains("unknown field `description`"));
+    }
+
+    #[test]
+    fn new_bundled_definitions_parse_with_dynamic_models() {
+        for (id, json) in [
+            ("duckai", crate::duckai::JSON),
+            ("freellmapi", crate::freellmapi::JSON),
+            ("kilo", crate::kilo::JSON),
+            ("minimax_cn", crate::minimax_cn::JSON),
+            ("ninerouter", crate::ninerouter::JSON),
+            ("omniroute", crate::omniroute::JSON),
+            ("poe", crate::poe::JSON),
+            ("qwen_token_plan_cn", crate::qwen_token_plan_cn::JSON),
+            ("youdotcom", crate::youdotcom::JSON),
+            ("zai_coding_cn", crate::zai_coding_cn::JSON),
+        ] {
+            let config = deserialize_provider_config(json)
+                .unwrap_or_else(|error| panic!("{id}.json should parse: {error}"));
+            assert_eq!(config.dynamic_models, Some(true));
+        }
     }
 
     fn placeholder_var_names(template: &str) -> Vec<String> {

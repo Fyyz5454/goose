@@ -1,0 +1,26 @@
+{
+  "name": "qwen_token_plan_cn",
+  "engine": "openai",
+  "display_name": "Qwen Token Plan (China)",
+  "description": "Alibaba Qwen Token Plan (China) — Qwen, DeepSeek and GLM models through one subscription key on the Qianwen MaaS token-plan endpoint",
+  "api_key_env": "QWEN_TOKEN_PLAN_CN_API_KEY",
+  "base_url": "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1",
+  "dynamic_models": true,
+  "models": [
+    {"name": "qwen3.7-plus", "context_limit": 1000000},
+    {"name": "deepseek-v4-pro", "context_limit": 1000000},
+    {"name": "deepseek-v4.1-flash", "context_limit": 1000000}
+  ],
+  "supports_streaming": true,
+  "setup": {
+    "category": "model",
+    "setup_method": "single_api_key",
+    "group": "additional",
+    "docs_url": "https://www.aliyun.com/product/bailian"
+  },
+  "setup_steps": [
+    "Subscribe to the Qwen Token Plan (China) in your Alibaba Cloud account",
+    "Create a token-plan API key and copy it",
+    "Paste the key above"
+  ]
+}

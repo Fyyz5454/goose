@@ -1,0 +1,23 @@
+{
+  "name": "kilo",
+  "engine": "openai",
+  "display_name": "Kilo",
+  "description": "One key for hundreds of models through the Kilo AI Gateway, with free-tier models and BYOK support",
+  "api_key_env": "KILO_API_KEY",
+  "base_url": "https://ai-gateway.kilo.ai/api/v1/chat/completions",
+  "dynamic_models": true,
+  "models": [],
+  "supports_streaming": true,
+  "skip_canonical_filtering": true,
+  "setup": {
+    "category": "model",
+    "setup_method": "single_api_key",
+    "group": "additional",
+    "docs_url": "https://kilo.ai/docs/gateway/quickstart"
+  },
+  "setup_steps": [
+    "Sign up at https://kilo.ai and add credits (or use free-tier models)",
+    "Copy your API key from your profile at https://app.kilo.ai",
+    "Paste the key above"
+  ]
+}

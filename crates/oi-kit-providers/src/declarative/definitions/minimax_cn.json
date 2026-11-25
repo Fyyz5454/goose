@@ -1,0 +1,26 @@
+{
+  "name": "minimax_cn",
+  "engine": "anthropic",
+  "display_name": "MiniMax CN",
+  "description": "MiniMax models on MiniMax's China platform (api.minimaxi.com), Anthropic-compatible endpoint",
+  "api_key_env": "MINIMAX_CN_API_KEY",
+  "base_url": "https://api.minimaxi.com/anthropic",
+  "dynamic_models": true,
+  "models": [
+    {"name": "MiniMax-M2.7", "context_limit": 204800},
+    {"name": "MiniMax-M2.7-highspeed", "context_limit": 1000000},
+    {"name": "MiniMax-M3.1-Flash", "context_limit": 1000000}
+  ],
+  "supports_streaming": true,
+  "setup": {
+    "category": "model",
+    "setup_method": "single_api_key",
+    "group": "additional",
+    "docs_url": "https://platform.minimaxi.com"
+  },
+  "setup_steps": [
+    "Sign up on MiniMax's China platform (https://platform.minimaxi.com)",
+    "Create an API key and copy it",
+    "Paste the key above"
+  ]
+}
