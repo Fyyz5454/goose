@@ -106,6 +106,53 @@ impl AcpConnection {
         Ok(DeleteSessionResponse::new())
     }
 
+    pub(super) async fn on_delete_sessions(
+        &self,
+        req: DeleteSessionsRequest,
+    ) -> Result<EmptyResponse, agent_client_protocol::Error> {
+        let session_ids = req.session_ids;
+        for session_id in &session_ids {
+            self.runs().cancel_agent_run(session_id);
+            self.live_voice.stop_session_interaction(session_id).await;
+        }
+        self.services
+            .session_manager
+            .delete_sessions(&session_ids)
+            .await
+            .internal_err()?;
+        for session_id in &session_ids {
+            self.services.release_session(session_id).await;
+        }
+        Ok(EmptyResponse {})
+    }
+
+    pub(super) async fn on_delete_all_sessions(
+        &self,
+    ) -> Result<DeleteAllSessionsResponse, agent_client_protocol::Error> {
+        let sessions = self
+            .services
+            .session_manager
+            .list_all_sessions()
+            .await
+            .internal_err()?;
+        for session in &sessions {
+            self.runs().cancel_agent_run(&session.id);
+            self.live_voice.stop_session_interaction(&session.id).await;
+        }
+        let deleted_count = self
+            .services
+            .session_manager
+            .delete_all_sessions()
+            .await
+            .internal_err()?;
+        for session in &sessions {
+            self.services.release_session(&session.id).await;
+        }
+        Ok(DeleteAllSessionsResponse {
+            deleted_count: deleted_count as u32,
+        })
+    }
+
     pub(super) async fn on_export_session(
         &self,
         req: ExportSessionRequest,
